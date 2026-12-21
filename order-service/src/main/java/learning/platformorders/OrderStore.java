@@ -26,13 +26,8 @@ public class OrderStore {
     /** Unique claim handles races after concurrent read-only catalog calls. */
     @Transactional
     public Order.Result save(String key,Order.Request request,CatalogClient.Product product){
-        UUID id=UUID.randomUUID();
-        long total=Math.multiplyExact(product.unitPriceMinor(),request.quantity());
-        int created=jdbc.update("insert into purchase_orders(id,request_key,sku,product_name,quantity,unit_price_minor,total_minor) values (?,?,?,?,?,?,?) on conflict(request_key) do nothing",
-                id,key,request.sku(),product.name(),request.quantity(),product.unitPriceMinor(),total);
-        Order stored=jdbc.queryForObject("select * from purchase_orders where request_key=?",this::map,key);
-        checkPayload(stored,request);
-        return new Order.Result(stored,created==0);
+        // TODO: Compute total and atomically claim key; compare stored payload, preserve price.
+        throw new UnsupportedOperationException("TODO implementation");
     }
 
     static void checkPayload(Order order,Order.Request request){

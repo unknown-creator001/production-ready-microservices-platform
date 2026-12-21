@@ -44,33 +44,14 @@ public class CatalogClient {
     }
 
     public Product get(String sku){
-        if(!slots.tryAcquire()){
-            metric("bulkhead_rejected");throw ApiException.unavailable("Catalog capacity is temporarily exhausted.");
-        }
-        try{
-            Product result=breaker.executeSupplier(()->getWithRetry(sku));
-            metric("success");return result;
-        }catch(CallNotPermittedException e){
-            metric("circuit_open");throw ApiException.unavailable("Catalog circuit is open; retry later.");
-        }catch(DownstreamFailure e){
-            metric("failed");throw ApiException.unavailable("Catalog temporarily unavailable.");
-        }catch(ApiException notFound){
-            metric("not_found");throw notFound;
-        }finally{slots.release();}
+        // TODO: Acquire bulkhead slot, use circuit breaker, map failures and release slot in finally.
+        throw new UnsupportedOperationException("TODO implementation");
     }
 
     /** Exactly two attempts on a failing GET, with small jitter to reduce synchronized retries. */
     private Product getWithRetry(String sku){
-        for(int attempt=1;attempt<=2;attempt++){
-            try{return fetch(sku);}
-            catch(DownstreamFailure e){
-                if(attempt==2||Thread.currentThread().isInterrupted())throw e;
-                metric("retry");
-                try{Thread.sleep(100L+ThreadLocalRandom.current().nextLong(50L));}
-                catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new DownstreamFailure();}
-            }
-        }
-        throw new DownstreamFailure();
+        // TODO: Retry at most once for dependency failure; preserve interruption and use jitter.
+        throw new UnsupportedOperationException("TODO implementation");
     }
 
     private Product fetch(String sku){
