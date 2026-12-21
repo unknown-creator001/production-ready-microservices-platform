@@ -1,0 +1,6 @@
+.git
+.github
+**/*.log
+**/.idea
+**/.env
+# Keep built target jars: Dockerfile copies a verified packaged artifact.
